@@ -1,0 +1,975 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Генератор постов для товаров</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, Tahoma, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .card {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .top-buttons {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        input[type="text"],
+        textarea,
+        select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+
+        textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        .mood-selector {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .mood-option {
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            cursor: pointer;
+            text-align: center;
+            transition: all 0.3s;
+            background: white;
+        }
+
+        .mood-option:hover {
+            border-color: #667eea;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .mood-option.selected {
+            border-color: #667eea;
+            background: #f0f4ff;
+        }
+
+        .mood-option .name {
+            font-weight: 600;
+            color: #333;
+        }
+
+        .mood-option .emoji {
+            font-size: 2em;
+            margin-bottom: 5px;
+        }
+
+        .length-selector {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .length-option {
+            flex: 1;
+            padding: 10px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            cursor: pointer;
+            text-align: center;
+            transition: all 0.3s;
+        }
+
+        .length-option:hover {
+            border-color: #667eea;
+        }
+
+        .length-option.selected {
+            border-color: #667eea;
+            background: #f0f4ff;
+        }
+
+        .btn {
+            padding: 12px 30px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.3);
+            transform: translate(-50%, -50%);
+            transition: width 0.6s, height 0.6s;
+        }
+
+        .btn:active::after {
+            width: 300px;
+            height: 300px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-3px) scale(1.02);
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.5);
+        }
+
+        .btn-primary:active {
+            transform: translateY(-1px) scale(0.98);
+        }
+
+        .btn-secondary {
+            background: #48bb78;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: #38a169;
+            transform: translateY(-3px) scale(1.02);
+            box-shadow: 0 8px 25px rgba(72, 187, 120, 0.5);
+        }
+
+        .btn-secondary:active {
+            transform: translateY(-1px) scale(0.98);
+        }
+
+        .btn-vk {
+            background: #4c75a3;
+            color: white;
+        }
+
+        .btn-vk:hover {
+            background: #3d5f82;
+            transform: translateY(-3px) scale(1.02);
+            box-shadow: 0 8px 25px rgba(76, 117, 163, 0.5);
+        }
+
+        .btn-vk:active {
+            transform: translateY(-1px) scale(0.98);
+        }
+
+        .btn-copy {
+            background: #ed8936;
+            color: white;
+        }
+
+        .btn-copy:hover {
+            background: #dd6b20;
+            transform: translateY(-3px) scale(1.02);
+            box-shadow: 0 8px 25px rgba(237, 137, 54, 0.5);
+        }
+
+        .btn-copy:active {
+            transform: translateY(-1px) scale(0.98);
+        }
+
+        .btn-favorite {
+            background: #f56565;
+            color: white;
+        }
+
+        .btn-favorite:hover {
+            background: #e53e3e;
+            transform: translateY(-3px) scale(1.02);
+            box-shadow: 0 8px 25px rgba(245, 101, 101, 0.5);
+        }
+
+        .btn-favorite:active {
+            transform: translateY(-1px) scale(0.98);
+        }
+
+        .generated-post {
+            background: #f7fafc;
+            border: 2px dashed #cbd5e0;
+            border-radius: 8px;
+            padding: 20px;
+            margin-top: 20px;
+            white-space: pre-wrap;
+            font-family: Arial, Tahoma, sans-serif;
+            line-height: 1.6;
+            min-height: 200px;
+            display: none;
+        }
+
+        .generated-post.show {
+            display: block;
+        }
+
+        .error-message {
+            background: #fed7d7;
+            color: #c53030;
+            padding: 12px;
+            border-radius: 8px;
+            margin-top: 10px;
+            display: none;
+        }
+
+        .error-message.show {
+            display: block;
+        }
+
+        .success-message {
+            background: #c6f6d5;
+            color: #22543d;
+            padding: 12px;
+            border-radius: 8px;
+            margin-top: 10px;
+            display: none;
+        }
+
+        .success-message.show {
+            display: block;
+        }
+
+        .post-actions {
+            margin-top: 15px;
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .publish-row {
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 2px solid #e2e8f0;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .publish-time-section {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .publish-time-section label {
+            font-weight: 600;
+            color: #333;
+        }
+
+        .publish-time-section input[type="datetime-local"] {
+            padding: 10px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+            width: 100%;
+            max-width: 400px;
+        }
+
+        .publish-buttons-section {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .favorites-section {
+            margin-top: 30px;
+        }
+
+        .favorite-item {
+            background: #f7fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 10px;
+        }
+
+        .favorite-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .favorite-title {
+            font-weight: 600;
+            color: #333;
+        }
+
+        .favorite-date {
+            font-size: 0.85em;
+            color: #666;
+        }
+
+        .favorite-post {
+            background: white;
+            padding: 10px;
+            border-radius: 5px;
+            white-space: pre-wrap;
+            font-size: 0.9em;
+            margin-bottom: 10px;
+        }
+
+        #historySelect {
+            color: white;
+            background-color: #333;
+            cursor: pointer;
+        }
+
+        #historySelect option {
+            color: white;
+            background-color: #444;
+        }
+
+        #historySelect option:hover,
+        #historySelect option:checked {
+            background-color: #1a365d;
+        }
+
+        #historySelect,
+        input[type="text"],
+        textarea {
+            caret-color: #1a365d;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Генератор постов для товаров</h1>
+            <p>Создавайте привлекательные посты для соцсетей за секунды</p>
+        </div>
+
+        <div class="card">
+            <div class="top-buttons">
+                <button type="button" class="btn btn-favorite" onclick="toggleFavorites()">Избранные ({{ favorites|length }})</button>
+                <button type="button" class="btn btn-secondary" onclick="toggleDelayed()">Отложенные ({{ delayed|length }})</button>
+                <button type="button" class="btn btn-copy" onclick="clearHistory()">Очистить историю ({{ history|length }})</button>
+            </div>
+
+            <div id="favoritesBlock" style="display: none;">
+                <h2>Избранные посты</h2>
+                {% if favorites %}
+                    {% for fav in favorites %}
+                    <div class="favorite-item" data-id="{{ fav.id }}">
+                        <div class="favorite-header">
+                            <span class="favorite-title">{{ fav.title }}</span>
+                            <span class="favorite-date">{{ fav.created_at }}</span>
+                            <button class="btn btn-favorite" style="padding: 5px 10px; font-size: 12px;" onclick="deleteFavorite({{ fav.id }})">Удалить</button>
+                        </div>
+                        <div class="favorite-post">{{ fav.post }}</div>
+                        <button class="btn btn-copy" style="padding: 8px 15px; font-size: 14px;" onclick="copyText(`{{ fav.post | safe | replace('`', '\\`') }}`)">Копировать</button>
+                        <button class="btn btn-vk" style="padding: 8px 15px; font-size: 14px;" onclick="publishFromFavorites({{ fav.id }})">Опубликовать</button>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <p style="text-align: center; color: #666; padding: 20px;">У вас пока нет избранных постов</p>
+                {% endif %}
+            </div>
+
+            <div id="delayedBlock" style="display: none;">
+                <h2>Отложенные посты</h2>
+                {% if delayed %}
+                    {% for d in delayed %}
+                    <div class="favorite-item" style="border-left: 4px solid #ed8936;" data-id="{{ d.id }}">
+                        <div class="favorite-header">
+                            <span class="favorite-title">{{ d.title }}</span>
+                            <span class="favorite-date">{{ d.publish_time | replace('T', ' ') }}</span>
+                            {% if d.user_scheduled %}
+                            <span style="background: #ed8936; color: white; padding: 2px 8px; border-radius: 4px; font-size: 12px; margin-left: 5px;">Запланировано</span>
+                            {% endif %}
+                            <button class="btn btn-favorite" style="padding: 5px 10px; font-size: 12px;" onclick="deleteDelayed({{ d.id }})">Удалить</button>
+                        </div>
+                        <div class="favorite-post">{{ d.post }}</div>
+                        <button class="btn btn-copy" style="padding: 8px 15px; font-size: 14px;" onclick="copyText(`{{ d.post | safe | replace('`', '\\`') }}`)">Копировать</button>
+                        <button class="btn btn-vk" style="padding: 8px 15px; font-size: 14px;" onclick="publishFromDelayed({{ d.id }})">Опубликовать</button>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <p style="text-align: center; color: #666; padding: 20px;">У вас пока нет отложенных постов</p>
+                {% endif %}
+            </div>
+
+            <form id="postForm">
+                <div class="form-group">
+                    <label for="title">Название товара:</label>
+                    <input type="text" id="title" name="title" placeholder="Например: Беспроводные наушники">
+                    <select id="historySelect" onchange="loadFromHistory()" style="margin-top: 5px; width: 100%; padding: 8px;">
+                        <option value="">Выберите из истории...</option>
+                        {% for item in history %}
+                        <option value="{{ item.id }}">{{ item.title }} ({{ item.created_at }})</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="description">Описание товара:</label>
+                    <textarea id="description" name="description" placeholder="Опишите товар подробно..."></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label for="benefit">Цена или выгода:</label>
+                    <input type="text" id="benefit" name="benefit" placeholder="Например: Всего 1990 руб. или Скидка 30%">
+                </div>
+
+                <div class="form-group">
+                    <label>Выберите настроение поста:</label>
+                    <div class="mood-selector">
+                        {% for key, mood in moods.items() %}
+                        <div class="mood-option" data-mood="{{ key }}" onclick="selectMood('{{ key }}')">
+                            <div class="emoji">
+                                {% if key == 'happy' %}🎉
+                                {% elif key == 'business' %}💼
+                                {% elif key == 'inspiring' %}🚀
+                                {% elif key == 'friendly' %}😊
+                                {% elif key == 'urgent' %}⚡
+                                {% endif %}
+                            </div>
+                            <div class="name">{{ mood.name }}</div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    <input type="hidden" id="mood" name="mood" value="happy">
+                </div>
+
+                <div class="form-group">
+                    <label>Длина поста:</label>
+                    <div class="length-selector">
+                        <div class="length-option" data-length="short" onclick="selectLength('short')">
+                            Короткий
+                        </div>
+                        <div class="length-option selected" data-length="medium" onclick="selectLength('medium')">
+                            Средний
+                        </div>
+                        <div class="length-option" data-length="long" onclick="selectLength('long')">
+                            Длинный
+                        </div>
+                    </div>
+                    <input type="hidden" id="length" name="length" value="medium">
+                </div>
+
+                <button type="button" class="btn btn-primary" onclick="generatePost()">Сформировать пост</button>
+            </form>
+
+            <div class="error-message" id="errorMessage"></div>
+            <div class="success-message" id="successMessage"></div>
+
+            <div class="generated-post" id="generatedPost">
+                <div style="position: relative;">
+                    <div id="postContent"></div>
+                    <button id="editBtn" onclick="toggleEditPost()" style="position: absolute; top: 5px; right: 5px; background: none; border: none; font-size: 20px; cursor: pointer; padding: 5px;" title="Редактировать">✏️</button>
+                </div>
+                <div class="post-actions">
+                    <button class="btn btn-copy" onclick="copyPost()">Копировать пост</button>
+                    <button class="btn btn-favorite" onclick="saveToFavorites()">В избранное</button>
+                    <button class="btn btn-secondary" onclick="saveToDelayed()">Отложить</button>
+                </div>
+                <div class="publish-row">
+                    <div class="publish-time-section">
+                        <label for="publishTime">Выберите дату и время для отложенного поста:</label>
+                        <input type="datetime-local" id="publishTime" name="publishTime">
+                    </div>
+                    <div class="publish-buttons-section">
+                        <button class="btn btn-vk" onclick="publishNow()">Опубликовать сейчас</button>
+                        <button class="btn btn-secondary" onclick="publishDelayed()">Опубликовать по времени</button>
+                    </div>
+                </div>
+                <div class="error-message" id="publishError"></div>
+                <div class="success-message" id="publishSuccess"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Модальное окно настроек ВК -->
+    <div id="vkConfigModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1000; justify-content: center; align-items: center;">
+        <div style="background: white; padding: 30px; border-radius: 15px; max-width: 500px; width: 90%;">
+            <h2 style="margin-bottom: 20px;">Настройки ВКонтакте</h2>
+            <div class="form-group">
+                <label for="vkToken">Токен доступа ВК:</label>
+                <input type="text" id="vkToken" placeholder="Введите токен ВК">
+            </div>
+            <div class="form-group">
+                <label for="vkGroupId">ID группы ВК:</label>
+                <input type="text" id="vkGroupId" placeholder="Например: 123456789">
+            </div>
+            <div style="display: flex; gap: 10px; margin-top: 20px;">
+                <button class="btn btn-primary" onclick="saveVkConfig()">Сохранить</button>
+                <button class="btn btn-secondary" onclick="closeVkConfig()" style="background: #666;">Отмена</button>
+            </div>
+            <div class="error-message" id="vkConfigError" style="margin-top: 10px;"></div>
+            <div class="success-message" id="vkConfigSuccess" style="margin-top: 10px;"></div>
+        </div>
+    </div>
+
+    <script>
+        function selectMood(mood) {
+            document.querySelectorAll('.mood-option').forEach(el => el.classList.remove('selected'));
+            document.querySelector(`[data-mood="${mood}"]`).classList.add('selected');
+            document.getElementById('mood').value = mood;
+        }
+
+        function selectLength(length) {
+            document.querySelectorAll('.length-option').forEach(el => el.classList.remove('selected'));
+            document.querySelector(`[data-length="${length}"]`).classList.add('selected');
+            document.getElementById('length').value = length;
+        }
+
+        function generatePost() {
+            const title = document.getElementById('title').value;
+            const description = document.getElementById('description').value;
+            const benefit = document.getElementById('benefit').value;
+            const mood = document.getElementById('mood').value;
+            const length = document.getElementById('length').value;
+
+            const formData = new FormData();
+            formData.append('title', title);
+            formData.append('description', description);
+            formData.append('benefit', benefit);
+            formData.append('mood', mood);
+            formData.append('length', length);
+
+            fetch('/generate', {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => response.json())
+            .then(data => {
+                const errorDiv = document.getElementById('errorMessage');
+                const postDiv = document.getElementById('generatedPost');
+                const contentDiv = document.getElementById('postContent');
+
+                if (data.error) {
+                    errorDiv.textContent = data.error;
+                    errorDiv.classList.add('show');
+                    postDiv.classList.remove('show');
+                } else {
+                    errorDiv.classList.remove('show');
+                    contentDiv.textContent = data.post;
+                    postDiv.classList.add('show');
+                    document.getElementById('publishError').classList.remove('show');
+                    document.getElementById('publishSuccess').classList.remove('show');
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+            });
+        }
+
+        function copyPost() {
+            const postText = document.getElementById('postContent').textContent;
+            copyText(postText);
+        }
+
+        function copyText(text) {
+            const tempInput = document.createElement('textarea');
+            tempInput.value = text;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            document.execCommand('copy');
+            document.body.removeChild(tempInput);
+
+            const successDiv = document.getElementById('successMessage');
+            successDiv.textContent = 'Пост скопирован!';
+            successDiv.classList.add('show');
+            setTimeout(() => {
+                successDiv.classList.remove('show');
+            }, 3000);
+        }
+
+        function saveToFavorites() {
+            const postText = document.getElementById('postContent').textContent;
+            const title = document.getElementById('title').value || 'Без названия';
+
+            fetch('/save_favorite', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({post: postText, title: title})
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    alert('Пост сохранен в избранное!');
+                    location.reload();
+                }
+            });
+        }
+
+        function saveToDelayed() {
+            const postText = document.getElementById('postContent').textContent;
+            const title = document.getElementById('title').value || 'Без названия';
+            const publishTime = document.getElementById('publishTime').value;
+
+            let finalTime = publishTime;
+            if (!finalTime) {
+                const now = new Date();
+                now.setHours(now.getHours() + 1);
+                finalTime = now.toISOString().slice(0, 16);
+            }
+
+            fetch('/save_delayed', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({post: postText, title: title, publish_time: finalTime, user_scheduled: false})
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    alert('Пост сохранен в отложенные!');
+                    location.reload();
+                } else {
+                    alert(data.error || 'Ошибка');
+                }
+            });
+        }
+
+        let isEditing = false;
+
+        function toggleEditPost() {
+            const contentDiv = document.getElementById('postContent');
+            const editBtn = document.getElementById('editBtn');
+
+            if (isEditing) {
+                const textarea = document.getElementById('editTextarea');
+                contentDiv.textContent = textarea.value;
+                textarea.remove();
+                contentDiv.style.display = 'block';
+                editBtn.textContent = '✏️';
+                editBtn.title = 'Редактировать';
+                isEditing = false;
+            } else {
+                const currentText = contentDiv.textContent;
+                contentDiv.style.display = 'none';
+                const textarea = document.createElement('textarea');
+                textarea.id = 'editTextarea';
+                textarea.value = currentText;
+                textarea.style.cssText = 'width: 100%; min-height: 200px; padding: 10px; border: 2px solid #667eea; border-radius: 8px; font-size: 14px; resize: vertical; box-sizing: border-box;';
+                contentDiv.parentNode.insertBefore(textarea, contentDiv);
+                editBtn.textContent = '💾';
+                editBtn.title = 'Сохранить';
+                isEditing = true;
+            }
+        }
+
+        function toggleFavorites() {
+            const block = document.getElementById('favoritesBlock');
+            const delayedBlock = document.getElementById('delayedBlock');
+            if (delayedBlock.style.display === 'block') {
+                delayedBlock.style.display = 'none';
+            }
+            block.style.display = block.style.display === 'block' ? 'none' : 'block';
+        }
+
+        function toggleDelayed() {
+            const block = document.getElementById('delayedBlock');
+            const favBlock = document.getElementById('favoritesBlock');
+            if (favBlock.style.display === 'block') {
+                favBlock.style.display = 'none';
+            }
+            block.style.display = block.style.display === 'block' ? 'none' : 'block';
+        }
+
+        function loadFromHistory() {
+            const select = document.getElementById('historySelect');
+            const selectedId = select.value;
+            if (!selectedId) return;
+
+            fetch('/get_history')
+                .then(response => response.json())
+                .then(data => {
+                    const item = data.history.find(h => h.id == selectedId);
+                    if (item) {
+                        document.getElementById('title').value = item.title || '';
+                        document.getElementById('description').value = item.description || '';
+                        document.getElementById('benefit').value = item.benefit || '';
+                        select.value = '';
+                    }
+                });
+        }
+
+        function clearHistory() {
+            if (!confirm('Очистить всю историю товаров?')) return;
+
+            fetch('/clear_history', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'}
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    alert('История очищена!');
+                    location.reload();
+                }
+            });
+        }
+
+        function publishNow() {
+            publishPost(true);
+        }
+
+        function publishDelayed() {
+            const publishTime = document.getElementById('publishTime').value;
+            if (!publishTime) {
+                alert('Введите дату и время для отложенного поста!');
+                return;
+            }
+            // ONLY save to delayed.json, do NOT publish now
+            const postText = document.getElementById('postContent').textContent;
+            const title = document.getElementById('title').value || 'Без названия';
+
+            fetch('/save_delayed', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({post: postText, title: title, publish_time: publishTime, user_scheduled: true})
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    alert('Пост сохранен в отложенные по времени! Он будет опубликован автоматически в указанное время.');
+                    location.reload();
+                } else {
+                    alert(data.error || 'Ошибка');
+                }
+            });
+        }
+
+        function publishPost(publishNow) {
+            const postText = document.getElementById('postContent').textContent;
+            const publishTime = document.getElementById('publishTime').value;
+
+            const data = {
+                post: postText,
+                publish_now: publishNow
+            };
+
+            if (!publishNow && publishTime) {
+                data.publish_time = publishTime;
+            }
+
+            fetch('/publish_vk', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(data)
+            })
+            .then(response => response.json())
+            .then(data => {
+                const errorDiv = document.getElementById('publishError');
+                const successDiv = document.getElementById('publishSuccess');
+
+                if (data.need_config) {
+                    openVkConfig();
+                    errorDiv.textContent = data.error;
+                    errorDiv.classList.add('show');
+                    successDiv.classList.remove('show');
+                } else if (data.error) {
+                    errorDiv.textContent = data.error;
+                    errorDiv.classList.add('show');
+                    successDiv.classList.remove('show');
+                } else {
+                    successDiv.textContent = data.message;
+                    successDiv.classList.add('show');
+                    errorDiv.classList.remove('show');
+                }
+            });
+        }
+
+        function openVkConfig() {
+            document.getElementById('vkConfigModal').style.display = 'flex';
+        }
+
+        function closeVkConfig() {
+            document.getElementById('vkConfigModal').style.display = 'none';
+            document.getElementById('vkConfigError').classList.remove('show');
+            document.getElementById('vkConfigSuccess').classList.remove('show');
+        }
+
+        function saveVkConfig() {
+            const vkToken = document.getElementById('vkToken').value;
+            const vkGroupId = document.getElementById('vkGroupId').value;
+
+            if (!vkToken || !vkGroupId) {
+                const errorDiv = document.getElementById('vkConfigError');
+                errorDiv.textContent = 'Заполните все поля';
+                errorDiv.classList.add('show');
+                return;
+            }
+
+            fetch('/save_config', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({vk_token: vkToken, vk_group_id: vkGroupId})
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    const successDiv = document.getElementById('vkConfigSuccess');
+                    successDiv.textContent = data.message;
+                    successDiv.classList.add('show');
+                    setTimeout(() => {
+                        closeVkConfig();
+                    }, 1500);
+                }
+            });
+        }
+
+        function deleteFavorite(id) {
+            if (!confirm('Удалить этот пост из избранного?')) return;
+
+            fetch('/delete_favorite', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({id: id})
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    location.reload();
+                }
+            });
+        }
+
+        function deleteDelayed(id) {
+            if (!confirm('Удалить этот пост из отложенных?')) return;
+
+            fetch('/delete_delayed', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({id: id})
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    location.reload();
+                }
+            });
+        }
+
+        function publishFromFavorites(id) {
+            const item = document.querySelector(`#favoritesBlock .favorite-item[data-id="${id}"]`);
+            if (!item) {
+                alert('Ошибка: пост не найден');
+                return;
+            }
+            const postText = item.querySelector('.favorite-post').textContent;
+
+            fetch('/publish_vk', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({post: postText, publish_now: true})
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    alert(data.message);
+                } else {
+                    alert(data.error || 'Ошибка публикации');
+                }
+            });
+        }
+
+        function publishFromDelayed(id) {
+            const item = document.querySelector(`#delayedBlock .favorite-item[data-id="${id}"]`);
+            if (!item) {
+                alert('Ошибка: пост не найден');
+                return;
+            }
+            const postText = item.querySelector('.favorite-post').textContent;
+
+            fetch('/publish_vk', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({post: postText, publish_now: true})
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    alert(data.message);
+                } else {
+                    alert(data.error || 'Ошибка публикации');
+                }
+            });
+        }
+
+        selectMood('happy');
+    </script>
+</body>
+</html>
